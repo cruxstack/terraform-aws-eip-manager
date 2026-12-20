@@ -16,7 +16,7 @@ tagged pools to EC2 instances as they start and stop. It is based on
 
 ```hcl
 module "eip_manager" {
-  source = "github.com/cruxstack/terraform-aws-eip-manager?ref=v0.x.x"
+  source = "github.com/cruxstack/terraform-aws-eip-manager?ref=v1.x.x"
 
   pool_tag_key    = "eip-manager-pool"
   pool_tag_values = ["web-servers"]
@@ -35,7 +35,7 @@ This module also accepts the [`cloudposse/label/null`](https://registry.terrafor
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
 | `pool_tag_key` | Tag key used to identify the Elastic IPs (EIPs) that the EIP manager service can assign to EC2 instances. EIPs with this tag are considered part of the EIP pool. | `string` | `"eip-manager-pool"` | no |
-| `pool_tag_values` | List of tag values that, when paired with the pool_tag_key, identify the Elastic IPs that the EIP manager can assign. Each tag value defines a separate EIP pool. | `list(string)` | `["unset"]` | no |
+| `pool_tag_values` | List of tag values that, when paired with the pool_tag_key, identify the Elastic IPs that the EIP manager can assign. Each tag value defines a separate EIP pool. Leave empty to manage every pool. | `list(string)` | `[]` | no |
 
 See the [registry](https://registry.terraform.io/modules/cruxstack/eip-manager/aws/latest?tab=inputs)
 for every input.
@@ -56,6 +56,22 @@ an instance stops or terminates, the function disassociates its Elastic IPs,
 which returns them to the pool, and then gives free addresses to any instances
 in the pool without one. If a pool runs out of addresses, the function logs an
 error and leaves the instance without one.
+
+A second rule runs the function every 5 minutes. It gives free addresses to
+running instances in each pool that lack one, which catches missed events.
+
+When `pool_tag_values` is set, the function manages only those pools and
+ignores instances tagged with any other value. Otherwise it manages every pool.
+
+## Upgrading
+
+### From v0 to v1
+
+- The module needs AWS provider 6.58.0 or newer, the first to accept the
+  `python3.15` runtime it now uses.
+- `pool_tag_values` defaults to `[]`, which manages every pool. If you set it,
+  instance state changes now honor it too, so only instances in those pools
+  get addresses.
 
 ## License
 

@@ -27,17 +27,19 @@ resource "aws_lambda_function" "this" {
   function_name = module.eip_manager_label.id
   filename      = module.source_code[0].artifact_package_path
   handler       = "eip_manager.handler"
-  runtime       = "python3.8"
+  runtime       = "python3.15"
   timeout       = 600
   role          = aws_iam_role.this[0].arn
   layers        = []
 
   environment {
-    variables = {
-      LOG_LEVEL       = "INFO"
-      POOL_TAG_KEY    = var.pool_tag_key
-      POOL_TAG_VALUES = join(",", var.pool_tag_values)
-    }
+    variables = merge(
+      {
+        LOG_LEVEL    = "INFO"
+        POOL_TAG_KEY = var.pool_tag_key
+      },
+      length(var.pool_tag_values) > 0 ? { POOL_TAG_VALUES = join(",", var.pool_tag_values) } : {},
+    )
   }
 
   tags = module.eip_manager_label.tags
