@@ -12,7 +12,7 @@ variable "pool_tag_key" {
 variable "pool_tag_values" {
   type        = list(string)
   description = <<-EOF
-    List of tag values that, when paired with the pool_tag_key, identifies the Elastic IPs that the EIP manager can
+    List of tag values that, when paired with the pool_tag_key, identify the Elastic IPs that the EIP manager can
     assign. Each tag value defines a separate EIP pool.
   EOF
   default     = ["unset"]
