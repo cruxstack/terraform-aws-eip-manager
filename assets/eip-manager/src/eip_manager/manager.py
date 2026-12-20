@@ -156,6 +156,10 @@ def is_timer(event) -> bool:
     ]
 
 
+def is_managed_pool(pool_name: str) -> bool:
+    return not POOL_FILTER_ENABLED or pool_name in POOL_TAG_VALUES
+
+
 def get_all_pool_names() -> List[str]:
     result = []
     resourcetagging = boto3.client("resourcegroupstaggingapi")
@@ -164,7 +168,7 @@ def get_all_pool_names() -> List[str]:
     for page in pages:
         tags = page["TagValues"]
         for tag in tags:
-            if POOL_FILTER_ENABLED and "tag" not in POOL_TAG_VALUES:
+            if not is_managed_pool(tag.strip()):
                 continue
             result.append(tag.strip())
     return result
@@ -179,6 +183,12 @@ def handler(event: dict, context: dict):
         if not instance.pool_name:
             log.debug(
                 f'ignoring instance "{instance.instance_id}" as it is not associated with a pool'
+            )
+            return
+
+        if not is_managed_pool(instance.pool_name):
+            log.debug(
+                f'ignoring instance "{instance.instance_id}" as its pool "{instance.pool_name}" is not managed'
             )
             return
 

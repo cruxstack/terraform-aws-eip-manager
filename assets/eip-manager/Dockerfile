@@ -1,6 +1,6 @@
 # -------------------------------------------------------------------- build ---
 
-FROM python:3.10 as build
+FROM python:3.15 as build
 
 RUN apt-get update && apt-get install -y zip
 
